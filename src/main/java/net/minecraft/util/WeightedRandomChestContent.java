@@ -1,0 +1,90 @@
+package net.minecraft.util;
+
+import com.google.common.collect.Lists;
+import java.util.Collections;
+import java.util.List;
+import java.util.Random;
+import net.minecraft.inventory.IInventory;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
+import net.minecraft.tileentity.TileEntityDispenser;
+
+public class WeightedRandomChestContent extends WeightedRandom.Item
+{
+    private ItemStack theItemId;
+    private int minStackSize;
+    private int maxStackSize;
+
+    public WeightedRandomChestContent(Item item, int value, int minimumChance, int maximumChance, int itemWeightIn)
+    {
+        super(itemWeightIn);
+        this.theItemId = new ItemStack(item, 1, value);
+        this.minStackSize = minimumChance;
+        this.maxStackSize = maximumChance;
+    }
+
+    public WeightedRandomChestContent(ItemStack stack, int minimumChance, int maximumChance, int itemWeightIn)
+    {
+        super(itemWeightIn);
+        this.theItemId = stack;
+        this.minStackSize = minimumChance;
+        this.maxStackSize = maximumChance;
+    }
+
+    public static void generateChestContents(Random random, List<WeightedRandomChestContent> listIn, IInventory inv, int max)
+    {
+        for (int i = 0; i < max; ++i)
+        {
+            WeightedRandomChestContent weightedrandomchestcontent = (WeightedRandomChestContent)WeightedRandom.getRandomItem(random, listIn);
+            int j = weightedrandomchestcontent.minStackSize + random.nextInt(weightedrandomchestcontent.maxStackSize - weightedrandomchestcontent.minStackSize + 1);
+
+            if (weightedrandomchestcontent.theItemId.getMaxStackSize() >= j)
+            {
+                ItemStack itemstack1 = weightedrandomchestcontent.theItemId.copy();
+                itemstack1.stackSize = j;
+                inv.setInventorySlotContents(random.nextInt(inv.getSizeInventory()), itemstack1);
+            }
+            else
+            {
+                for (int k = 0; k < j; ++k)
+                {
+                    ItemStack itemstack = weightedrandomchestcontent.theItemId.copy();
+                    itemstack.stackSize = 1;
+                    inv.setInventorySlotContents(random.nextInt(inv.getSizeInventory()), itemstack);
+                }
+            }
+        }
+    }
+
+    public static void generateDispenserContents(Random random, List<WeightedRandomChestContent> listIn, TileEntityDispenser dispenser, int max)
+    {
+        for (int i = 0; i < max; ++i)
+        {
+            WeightedRandomChestContent weightedrandomchestcontent = (WeightedRandomChestContent)WeightedRandom.getRandomItem(random, listIn);
+            int j = weightedrandomchestcontent.minStackSize + random.nextInt(weightedrandomchestcontent.maxStackSize - weightedrandomchestcontent.minStackSize + 1);
+
+            if (weightedrandomchestcontent.theItemId.getMaxStackSize() >= j)
+            {
+                ItemStack itemstack1 = weightedrandomchestcontent.theItemId.copy();
+                itemstack1.stackSize = j;
+                dispenser.setInventorySlotContents(random.nextInt(dispenser.getSizeInventory()), itemstack1);
+            }
+            else
+            {
+                for (int k = 0; k < j; ++k)
+                {
+                    ItemStack itemstack = weightedrandomchestcontent.theItemId.copy();
+                    itemstack.stackSize = 1;
+                    dispenser.setInventorySlotContents(random.nextInt(dispenser.getSizeInventory()), itemstack);
+                }
+            }
+        }
+    }
+
+    public static List<WeightedRandomChestContent> computeListFromList(List<WeightedRandomChestContent> list2, WeightedRandomChestContent... weightedRandomChestConteArray)
+    {
+        List<WeightedRandomChestContent> list = Lists.newArrayList(list2);
+        Collections.addAll(list, weightedRandomChestConteArray);
+        return list;
+    }
+}

@@ -1,0 +1,68 @@
+package net.minecraft.network.play.server;
+
+import java.io.IOException;
+import java.util.List;
+import net.minecraft.item.ItemStack;
+import net.minecraft.network.Packet;
+import net.minecraft.network.PacketBuffer;
+import net.minecraft.network.play.INetHandlerPlayClient;
+
+public class S30PacketWindowItems implements Packet<INetHandlerPlayClient>
+{
+    public int windowId;
+    public ItemStack[] itemStacks;
+
+    public S30PacketWindowItems()
+    {
+    }
+
+    public S30PacketWindowItems(int windowIdIn, List<ItemStack> list)
+    {
+        this.windowId = windowIdIn;
+        this.itemStacks = new ItemStack[list.size()];
+
+        for (int i = 0; i < this.itemStacks.length; ++i)
+        {
+            ItemStack itemstack = (ItemStack)list.get(i);
+            this.itemStacks[i] = itemstack == null ? null : itemstack.copy();
+        }
+    }
+
+    public void readPacketData(PacketBuffer buf) throws IOException
+    {
+        this.windowId = buf.readUnsignedByte();
+        int i = buf.readShort();
+        this.itemStacks = new ItemStack[i];
+
+        for (int j = 0; j < i; ++j)
+        {
+            this.itemStacks[j] = buf.readItemStackFromBuffer();
+        }
+    }
+
+    public void writePacketData(PacketBuffer buf) throws IOException
+    {
+        buf.writeByte(this.windowId);
+        buf.writeShort(this.itemStacks.length);
+
+        for (ItemStack itemstack : this.itemStacks)
+        {
+            buf.writeItemStackToBuffer(itemstack);
+        }
+    }
+
+    public void processPacket(INetHandlerPlayClient handler)
+    {
+        handler.handleWindowItems(this);
+    }
+
+    public int getWindowId()
+    {
+        return this.windowId;
+    }
+
+    public ItemStack[] getItemStacks()
+    {
+        return this.itemStacks;
+    }
+}

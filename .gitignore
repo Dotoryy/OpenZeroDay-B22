@@ -1,0 +1,19 @@
+# Gradle & build outputs
+/build/
+/.gradle/
+/out/
+
+# Local game run directory
+/run/
+
+# IDE project metadata
+/.idea/
+/.run/
+*.iml
+*.ipr
+*.iws
+/.vscode/
+
+# OS metadata
+.DS_Store
+Thumbs.db
